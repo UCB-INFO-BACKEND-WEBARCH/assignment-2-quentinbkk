@@ -16,7 +16,7 @@ def get_categories():
         data["task_count"] = len(cat.tasks)                                             
         result.append(data)
     
-    return jsonify(result), 200
+    return jsonify({"categories": result}), 200
 
 @categories_bp.route("/categories/<int:id>", methods=["GET"])                           
 def get_category(id):                                                                   
@@ -52,7 +52,7 @@ def delete_category(id):
     
     # Prevent deletion if tasks are still assigned to this category    
     if cat.tasks:                                                                       
-        return jsonify({"error": "Cannot delete category with existing tasks"}), 400
+        return jsonify({"error": "Cannot delete category with existing tasks. Move or delete tasks first."}), 400
     db.session.delete(cat)                                                              
     db.session.commit()
-    return jsonify({"message": "Category deleted successfully"}), 200
+    return jsonify({"message": "Category deleted"}), 200

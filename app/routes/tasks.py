@@ -20,7 +20,7 @@ def get_tasks():
         completed_bool = completed.lower() == "true"
         query = query.filter(Task.completed == completed_bool)
     tasks = query.all()
-    return jsonify(tasks_schema.dump(tasks)), 200
+    return jsonify({"tasks": tasks_schema.dump(tasks)}), 200
 
 @tasks_bp.route("/tasks/<int:id>", methods=["GET"])  
 def get_task(id):
@@ -44,13 +44,12 @@ def create_task():
         title=data["title"],                                                            
         description=data.get("description"),
         completed=data.get("completed", False),
-        due_date=task_schema.fields["due_date"].deserialize(data["due_date"]) if
-data.get("due_date") else None,                                                         
+        due_date=task_schema.fields["due_date"].deserialize(data["due_date"]) if data.get("due_date") else None,                                                         
         category_id=data.get("category_id")
     )                                                                                   
     db.session.add(task)
     db.session.commit()                                                                 
-    
+
     notification_queued = False
     if task.due_date:
         now = datetime.now(timezone.utc)
@@ -65,8 +64,8 @@ data.get("due_date") else None,
             except Exception:
                 pass  # Redis unavailable in dev/test — fail silently                                  
 
-    result = task_schema.dump(task)                                                     
-    result["notification_queued"] = notification_queued
+    result = {"task": task_schema.dump(task), "notification_queued": notification_queued}                                                        
+
     return jsonify(result), 201
 
 @tasks_bp.route("/tasks/<int:id>", methods=["PUT"])                                     
@@ -103,4 +102,4 @@ def delete_task(id):
         return jsonify({"error": "Task not found"}), 404                                
     db.session.delete(task)                                                             
     db.session.commit()                                                                 
-    return jsonify({"message": "Task deleted successfully"}), 200    
+    return jsonify({"message": "Task deleted"}), 200    

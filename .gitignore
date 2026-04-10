@@ -1,3 +1,6 @@
+__pycache__/                                                                                                                                               
+*.pyc                                                                                                                                                      
+*.pyo                                                                                                                                                      
+dev.db          
+instance/   
 venv
-__pycache__
-app/__pycache__
